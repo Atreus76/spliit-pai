@@ -37,7 +37,10 @@ export async function extractExpenseFromText(
   ])
   if (!group) throw new Error(`Invalid group ID: ${groupId}`)
   const currency = getCurrencyFromGroup(group)
-
+  const now = new Date()
+  const date = new Date(
+    Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()),
+  )
   const completion = await getOpenAIClient().chat.completions.create(
     {
       model: env.OPENAI_MODEL_TEXT_TO_EXPENSE,
@@ -67,6 +70,7 @@ Fields:
 - paidBy: who paid. Use null if the sentence does not say.
 - splitBetween: everyone who shares the cost. "Split with Jane" means the writer and Jane. "For Jane" means only Jane. Use [] if the sentence does not say.
 - categoryId: the ID of the best matching category.
+- date: the date of the expense, in ISO 8601 format. Use the current date if the sentence does not say.
 
 Names: when the sentence means a group member, write the name exactly as in the list. For the writer ("I", "me"), write "me". For the whole group, write "everyone". For anyone else, write the name as it is in the sentence.
 Do not guess anything the sentence does not say.`,
@@ -91,6 +95,7 @@ Do not guess anything the sentence does not say.`,
       categoryIds: categories.map(({ id }) => id),
       currency,
       activeUserId,
+      date,
     })
   } catch {
     return null

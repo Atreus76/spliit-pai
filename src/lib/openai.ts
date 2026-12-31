@@ -12,5 +12,7 @@ export function getOpenAIClient() {
   return new OpenAI({
     apiKey,
     baseURL: env.OPENAI_BASE_URL,
+    timeout: 10_000,
+    maxRetries: 1,
   })
 }

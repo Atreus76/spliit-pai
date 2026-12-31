@@ -23,6 +23,7 @@ export const modelAnswerSchema = z.object({
   paidBy: z.string().nullable(),
   splitBetween: z.array(z.string()),
   categoryId: z.number(),
+  date: z.string().transform((s) => new Date(s)),
 })
 export type ModelAnswer = z.infer<typeof modelAnswerSchema>
 
@@ -36,6 +37,7 @@ export const modelAnswerJsonSchema = {
     paidBy: { type: ['string', 'null'] },
     splitBetween: { type: 'array', items: { type: 'string' } },
     categoryId: { type: 'integer' },
+    date: { type: 'string', format: 'date-time' },
   },
   required: [
     'title',
@@ -44,6 +46,7 @@ export const modelAnswerJsonSchema = {
     'paidBy',
     'splitBetween',
     'categoryId',
+    'date',
   ],
   additionalProperties: false,
 }
@@ -62,6 +65,7 @@ export type ExpenseSuggestion = {
   categoryId: number | null
   paidBy: string | null
   paidFor: string[] | null
+  date: Date | null
   problems: ExpenseProblem[]
 }
 
@@ -76,6 +80,7 @@ export function checkModelAnswer(
     categoryIds: number[]
     currency: Currency
     activeUserId: string | null
+    date: Date
   },
 ): ExpenseSuggestion {
   const problems: ExpenseProblem[] = []
@@ -121,7 +126,7 @@ export function checkModelAnswer(
       addProblem({ type: 'amountMissing' })
     }
   }
-
+  const date = answer.date ? new Date(answer.date) : group.date
   const payers = answer.paidBy ? findPeople(answer.paidBy) : []
   // A Set drops duplicates, e.g. when the model lists both "me" and "Bang".
   const paidFor = [...new Set(answer.splitBetween.flatMap(findPeople))]
@@ -132,6 +137,7 @@ export function checkModelAnswer(
     categoryId: group.categoryIds.includes(answer.categoryId)
       ? answer.categoryId
       : null,
+    date,
     // An expense has exactly one payer, so "everyone paid" is no answer.
     paidBy: payers.length === 1 ? payers[0] : null,
     paidFor: paidFor.length > 0 ? paidFor : null,

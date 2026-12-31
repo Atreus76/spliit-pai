@@ -319,7 +319,7 @@ export function ExpenseForm({
 
   /** Puts what "text to expense" found in the form, for the user to review. */
   const applySuggestion = (suggestion: ExpenseSuggestion) => {
-    const { title, amount, categoryId, paidBy, paidFor } = suggestion
+    const { title, amount, categoryId, paidBy, date, paidFor } = suggestion
     const options = { shouldDirty: true, shouldValidate: true }
     if (title !== null) form.setValue('title', title, options)
     if (amount !== null) {
@@ -328,6 +328,7 @@ export function ExpenseForm({
     }
     if (categoryId !== null) form.setValue('category', categoryId, options)
     if (paidBy !== null) form.setValue('paidBy', paidBy, options)
+    if (date !== null) form.setValue('expenseDate', date, options)
     if (paidFor !== null) {
       form.setValue('splitMode', 'EVENLY', options)
       form.setValue(

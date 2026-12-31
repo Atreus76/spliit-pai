@@ -53,6 +53,7 @@ import {
   SplittingOptions,
 } from '@/lib/schemas'
 import { distributeAmount } from '@/lib/shares'
+import { ExpenseSuggestion } from '@/lib/text-to-expense'
 import { calculateShare } from '@/lib/totals'
 import {
   amountAsDecimal,
@@ -74,6 +75,7 @@ import { match } from 'ts-pattern'
 import { DeletePopup } from '../../../../components/delete-popup'
 import { extractCategoryFromTitle } from '../../../../components/expense-form-actions'
 import { Textarea } from '../../../../components/ui/textarea'
+import { TextToExpense } from './text-to-expense'
 
 /**
  * Keeps only what can be part of a number in the typed value. Given a
@@ -314,6 +316,27 @@ export function ExpenseForm({
   const [isCategoryLoading, setCategoryLoading] = useState(false)
   const activeUserId = useActiveUser(group.id)
   const sendEvent = useAnalytics()
+
+  /** Puts what "text to expense" found in the form, for the user to review. */
+  const applySuggestion = (suggestion: ExpenseSuggestion) => {
+    const { title, amount, categoryId, paidBy, paidFor } = suggestion
+    const options = { shouldDirty: true, shouldValidate: true }
+    if (title !== null) form.setValue('title', title, options)
+    if (amount !== null) {
+      form.setValue('amount', amount, options)
+      setIsIncome(false)
+    }
+    if (categoryId !== null) form.setValue('category', categoryId, options)
+    if (paidBy !== null) form.setValue('paidBy', paidBy, options)
+    if (paidFor !== null) {
+      form.setValue('splitMode', 'EVENLY', options)
+      form.setValue(
+        'paidFor',
+        paidFor.map((participant) => ({ participant, shares: '1' })),
+        options,
+      )
+    }
+  }
 
   const submit = async (values: ExpenseFormValues) => {
     sendEvent(
@@ -628,6 +651,15 @@ export function ExpenseForm({
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(submit)}>
+        {runtimeFeatureFlags.enableTextToExpense &&
+          isCreate &&
+          !isRepayment && (
+            <TextToExpense
+              groupId={group.id}
+              activeUserId={activeUserId}
+              onSuggestion={applySuggestion}
+            />
+          )}
         <Card>
           <CardHeader>
             <CardTitle>
@@ -655,11 +687,16 @@ export function ExpenseForm({
                           field.value.trim()
                         ) {
                           setCategoryLoading(true)
-                          const { categoryId } = await extractCategoryFromTitle(
-                            field.value,
-                          )
-                          form.setValue('category', categoryId)
-                          setCategoryLoading(false)
+                          try {
+                            const { categoryId } =
+                              await extractCategoryFromTitle(field.value)
+                            form.setValue('category', categoryId)
+                          } catch (error) {
+                            // Only a suggestion: keep the current category.
+                            console.error(error)
+                          } finally {
+                            setCategoryLoading(false)
+                          }
                         }
                       }}
                     />
@@ -960,7 +997,7 @@ export function ExpenseForm({
                   <FormLabel>{t(`${sExpense}.paidByField.label`)}</FormLabel>
                   <Select
                     onValueChange={field.onChange}
-                    defaultValue={getSelectedPayer(field)}
+                    value={getSelectedPayer(field) ?? ''}
                   >
                     <SelectTrigger data-testid="paid-by">
                       <SelectValue
@@ -1405,7 +1442,7 @@ export function ExpenseForm({
                                 void form.trigger('paidFor')
                               }
                             }}
-                            defaultValue={field.value}
+                            value={field.value}
                           >
                             <SelectTrigger data-testid="split-mode">
                               <SelectValue />

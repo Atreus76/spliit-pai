@@ -301,14 +301,26 @@ OPENAI_API_KEY=XXXXXXXXXXXXXXXXXXXXXXXXXXXX
 
 The model defaults to `gpt-5-nano` and can be changed with the optional `OPENAI_MODEL_CATEGORY_EXTRACT` variable.
 
+### Fill in an expense from a sentence
+
+You can offer users a text box that turns a sentence such as "Dinner 600k, paid by me, split with Jane" into a filled-in expense form, which they review before saving. The sentence, the names of the group's participants and its currency are sent to the AI provider. Follow the signup instructions above and configure the following environment variables:
+
+```.env
+ENABLE_TEXT_TO_EXPENSE=true
+OPENAI_API_KEY=XXXXXXXXXXXXXXXXXXXXXXXXXXXX
+```
+
+The model defaults to `gpt-5-nano` and can be changed with the optional `OPENAI_MODEL_TEXT_TO_EXPENSE` variable.
+
 ### Using another OpenAI-compatible provider
 
-Both AI features above talk to the official OpenAI API by default. Set the optional `OPENAI_BASE_URL` variable to point them at a self-hosted or alternative provider instead:
+The AI features above talk to the official OpenAI API by default. Set the optional `OPENAI_BASE_URL` variable to point them at a self-hosted or alternative provider instead:
 
 ```.env
 OPENAI_BASE_URL=http://localhost:11434/v1
 OPENAI_MODEL_RECEIPT_EXTRACT=name-of-a-vision-model
 OPENAI_MODEL_CATEGORY_EXTRACT=name-of-a-text-model
+OPENAI_MODEL_TEXT_TO_EXPENSE=name-of-a-text-model
 ```
 
 Whichever provider you choose has to support the `json_schema` response format ([structured outputs](https://platform.openai.com/docs/guides/structured-outputs)), and the receipt feature additionally needs image input. If a response does not match the expected schema, the app reports that nothing could be extracted rather than filling the form with guesses.

@@ -182,6 +182,21 @@
     }
   },
   "ExpenseForm": {
+    "TextToExpense": {
+      "title": "Describe the expense",
+      "description": "Write one sentence and let AI fill in the form. Nothing is saved until you check it and create the expense.",
+      "placeholder": "Dinner 600k, paid by me, split with Jane and Jack",
+      "button": "Fill form",
+      "filled": "Form filled in. Please check it before saving.",
+      "notUnderstood": "The AI's answer could not be used. Try rewording the sentence.",
+      "failed": "The AI request failed. Try again, or fill in the form yourself.",
+      "problems": {
+        "amountMissing": "No valid amount was found, so the amount was not changed.",
+        "otherCurrency": "The sentence uses {currency}, not the group's currency. Please enter the amount yourself.",
+        "unknownPerson": "{name} is not in this group and was left out.",
+        "unknownMe": "Set \"Active user\" in the group settings so that \"me\" can be understood."
+      }
+    },
     "Income": {
       "create": "Create income",
       "edit": "Edit income",

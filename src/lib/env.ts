@@ -107,6 +107,11 @@ const envSchema = z
       interpretEnvVarAsBool,
       z.boolean().default(false),
     ),
+    // Fill in the expense form from a sentence. Runtime only.
+    ENABLE_TEXT_TO_EXPENSE: z.preprocess(
+      interpretEnvVarAsBool,
+      z.boolean().default(false),
+    ),
     // .trim() guards against a trailing CR from a CRLF (Windows) .env file: a
     // key ending in "\r" would otherwise fail authentication with a 401.
     OPENAI_API_KEY: z.string().trim().optional(),
@@ -124,6 +129,10 @@ const envSchema = z
       z.string().trim().default('gpt-5-nano'),
     ),
     OPENAI_MODEL_CATEGORY_EXTRACT: z.preprocess(
+      interpretBlankEnvVarAsUndefined,
+      z.string().trim().default('gpt-5-nano'),
+    ),
+    OPENAI_MODEL_TEXT_TO_EXPENSE: z.preprocess(
       interpretBlankEnvVarAsUndefined,
       z.string().trim().default('gpt-5-nano'),
     ),
@@ -200,13 +209,15 @@ const envSchema = z
       })
     }
     if (
-      (enableReceiptExtract || enableCategoryExtract) &&
+      (enableReceiptExtract ||
+        enableCategoryExtract ||
+        env.ENABLE_TEXT_TO_EXPENSE) &&
       !env.OPENAI_API_KEY
     ) {
       ctx.addIssue({
         code: ZodIssueCode.custom,
         message:
-          'If ENABLE_RECEIPT_EXTRACT or ENABLE_CATEGORY_EXTRACT is set, then OPENAI_API_KEY must be set too',
+          'If ENABLE_RECEIPT_EXTRACT, ENABLE_CATEGORY_EXTRACT or ENABLE_TEXT_TO_EXPENSE is set, then OPENAI_API_KEY must be set too',
       })
     }
     if (env.ANALYTICS_PROVIDER.includes('plausible') && !env.PLAUSIBLE_DOMAIN) {
